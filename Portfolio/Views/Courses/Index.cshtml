@@ -1,0 +1,39 @@
+﻿@model List<Course>
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-0">Courses</h1>
+        <p class="text-muted mb-0">@Model.Count courses</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Add a course</a>
+</div>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Taken</th>
+            <th class="text-end">Projects</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var course in Model)
+        {
+            <tr>
+                <td class="fw-bold">@course.Code</td>
+                <td>@course.Title</td>
+                <td>@course.SchoolYear, @course.Semester</td>
+                <td class="text-end">@course.ProjectCount</td>
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@course.CourseId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@course.CourseId" class="btn btn-sm btn-outline-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

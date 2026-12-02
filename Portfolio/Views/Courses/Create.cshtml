@@ -1,0 +1,19 @@
+﻿@model Course
+@{
+    ViewData["Title"] = "Add a course";
+}
+
+<h1 class="mb-3">Add a course</h1>
+
+<form asp-action="Create" method="post" class="card card-body" style="max-width:36rem">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    <partial name="_CourseFields" />
+    <div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,31 @@
+﻿@model Course
+
+<div class="mb-3">
+    <label asp-for="Code" class="form-label">Code</label>
+    <input asp-for="Code" class="form-control" />
+    <span asp-validation-for="Code" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label">Title</label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="SchoolYear" class="form-label">School year</label>
+        <input asp-for="SchoolYear" class="form-control" placeholder="2026-2027" />
+        <span asp-validation-for="SchoolYear" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Semester" class="form-label">Semester</label>
+        <input asp-for="Semester" class="form-control" list="semesters" />
+        <datalist id="semesters">
+            <option value="1st semester"></option>
+            <option value="2nd semester"></option>
+            <option value="Summer"></option>
+        </datalist>
+        <span asp-validation-for="Semester" class="text-danger"></span>
+    </div>
+</div>
