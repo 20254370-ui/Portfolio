@@ -3,51 +3,59 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="p-5 mb-4 bg-primary text-white rounded-4">
-    <p class="small text-uppercase mb-1">BSIT · University of Baguio</p>
-    <h1 class="display-5 fw-bold">Kathleen Garcia</h1>
-    <p class="lead mb-0">The projects I made in my courses, from my first program to this website.</p>
-</div>
+<section class="poster">
+    <h1 class="poster-title">Portfolio</h1>
 
-@if (Model.Courses.Count == 0)
-{
-    <p class="text-muted">No courses yet.</p>
-}
-
-@foreach (var course in Model.Courses)
-{
-    var projects = Model.Projects.Where(p => p.CourseId == course.CourseId).ToList();
-
-    <h2 class="h4 mt-4">
-        <span class="text-primary">@course.Code</span> @course.Title
-        <small class="text-muted fs-6">@course.SchoolYear, @course.Semester</small>
-    </h2>
-
-    if (projects.Count == 0)
-    {
-        <p class="text-muted">No projects yet.</p>
-    }
-    else
-    {
-        <div class="row g-3">
-            @foreach (var project in projects)
-            {
-                <div class="col-md-4">
-                    <a asp-action="Details" asp-route-id="@project.ProjectId" class="text-decoration-none text-reset">
-                        <div class="card h-100 shadow-sm">
-                            @if (project.CoverUrl != null)
-                            {
-                                <img src="@project.CoverUrl" class="card-img-top" alt="@project.Title" style="height:180px;object-fit:cover" />
-                            }
-                            <div class="card-body">
-                                <h3 class="h5">@project.Title</h3>
-                                <p class="text-muted small">@project.Summary</p>
-                                <p class="small mb-0">@project.ImageCount images@(project.VideoUrl != null ? " · video" : "")</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            }
+    <div class="poster-row">
+        <div class="poster-left">
+            <div class="poster-stack">
+                <div>BSIT</div>
+                <div>University of Baguio</div>
+            </div>
+            <p class="poster-note">The projects I made in my courses, from my first program to this website.</p>
         </div>
-    }
-}
+        <div class="poster-name">Kathleen<br />Garcia</div>
+    </div>
+
+    <div class="closet">
+        @foreach (var course in Model.Courses)
+        {
+            var projects = Model.Projects.Where(p => p.CourseId == course.CourseId).ToList();
+
+            <div class="closet-section" style="flex-grow:@(Math.Max(1, projects.Count))">
+                <div class="closet-head">
+                    <span class="closet-code">@course.Code</span>
+                    <span class="closet-name">@course.Title</span>
+                    <span class="closet-term">@course.SchoolYear · @course.Semester</span>
+                </div>
+
+                <div class="bays">
+                    @if (projects.Count == 0)
+                    {
+                        <p class="bay-empty">Nothing on this shelf yet.</p>
+                    }
+
+                    @foreach (var project in projects)
+                    {
+                        <a asp-action="Details" asp-route-id="@project.ProjectId" class="bay">
+                            <div class="bay-img">
+                                @if (project.CoverUrl != null)
+                                {
+                                    <img src="@project.CoverUrl" alt="@project.Title" />
+                                }
+                                else
+                                {
+                                    <span class="bay-letter">@project.Title.Substring(0, 1).ToUpper()</span>
+                                }
+                            </div>
+                            <span class="bay-title">@project.Title</span>
+                            <span class="bay-sub">@project.ImageCount images@(project.VideoUrl != null ? " · video" : "")</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <p class="poster-stats">@Model.Courses.Count courses ✦ @Model.Projects.Count projects ✦ @(Model.Projects.Sum(p => p.ImageCount)) images</p>
+</section>
