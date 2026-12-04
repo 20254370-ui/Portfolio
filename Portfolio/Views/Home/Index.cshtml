@@ -1,61 +1,16 @@
-﻿@model HomeViewModel
-@{
+﻿@{
     ViewData["Title"] = "Home";
 }
 
-<section class="poster">
-    <h1 class="poster-title">Portfolio</h1>
-
-    <div class="poster-row">
-        <div class="poster-left">
-            <div class="poster-stack">
-                <div>BSIT</div>
-                <div>University of Baguio</div>
-            </div>
-            <p class="poster-note">The projects I made in my courses, from my first program to this website.</p>
-        </div>
-        <div class="poster-name">Kathleen<br />Garcia</div>
+<section class="hero-editorial">
+    <div class="hero-left">
+        <h1 class="hero-big-title">
+            KATHLEEN<br />
+            GARCIA
+        </h1>
+        <p class="hero-desc">
+            A quiet space holding everything I’ve built as a BSIT student, from my very first lines of code to the web applications I bring to life today. Each project is a small piece of my growth, curiosity, and love for creating.
+        </p>
+        <a asp-controller="Home" asp-action="Projects" class="btn-view-pill">VIEW</a>
     </div>
-
-    <div class="closet">
-        @foreach (var course in Model.Courses)
-        {
-            var projects = Model.Projects.Where(p => p.CourseId == course.CourseId).ToList();
-
-            <div class="closet-section" style="flex-grow:@(Math.Max(1, projects.Count))">
-                <div class="closet-head">
-                    <span class="closet-code">@course.Code</span>
-                    <span class="closet-name">@course.Title</span>
-                    <span class="closet-term">@course.SchoolYear · @course.Semester</span>
-                </div>
-
-                <div class="bays">
-                    @if (projects.Count == 0)
-                    {
-                        <p class="bay-empty">Nothing on this shelf yet.</p>
-                    }
-
-                    @foreach (var project in projects)
-                    {
-                        <a asp-action="Details" asp-route-id="@project.ProjectId" class="bay">
-                            <div class="bay-img">
-                                @if (project.CoverUrl != null)
-                                {
-                                    <img src="@project.CoverUrl" alt="@project.Title" />
-                                }
-                                else
-                                {
-                                    <span class="bay-letter">@project.Title.Substring(0, 1).ToUpper()</span>
-                                }
-                            </div>
-                            <span class="bay-title">@project.Title</span>
-                            <span class="bay-sub">@project.ImageCount images@(project.VideoUrl != null ? " · video" : "")</span>
-                        </a>
-                    }
-                </div>
-            </div>
-        }
-    </div>
-
-    <p class="poster-stats">@Model.Courses.Count courses ✦ @Model.Projects.Count projects ✦ @(Model.Projects.Sum(p => p.ImageCount)) images</p>
 </section>

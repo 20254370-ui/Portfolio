@@ -17,8 +17,12 @@ public class Project
     public string? Summary { get; set; }
 
     [StringLength(200, ErrorMessage = "The link can be at most 200 characters.")]
-    [RegularExpression(@"^https?://(www\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}([&?]\S*)?$", ErrorMessage = "Paste a YouTube link, like https://youtu.be/dQw4w9WgXcQ.")]
+    [RegularExpression(@"^https?://(www\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}([&?]\S*)?$", ErrorMessage = "Paste a YouTube link, like https://youtu.be.")]
     public string? VideoUrl { get; set; }
+
+    [StringLength(300, ErrorMessage = "The thumbnail link can be at most 300 characters.")]
+    [RegularExpression(@"^(https?://|/Images/)\S+\.(png|jpe?g|gif|webp|jfif)(\?\S*)?$", ErrorMessage = "Paste an image link (https://...) or local path (/Images/thumb.jpg).")]
+    public string? VideoThumbnailUrl { get; set; }
 
     public DateOnly? CompletedOn { get; set; }
 

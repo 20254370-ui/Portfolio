@@ -17,7 +17,17 @@ public class HomeController : Controller
         _images = images;
     }
 
-    public async Task<IActionResult> Index()
+    public IActionResult Index()
+    {
+        return View();
+    }
+
+    public IActionResult About()
+    {
+        return View();
+    }
+
+    public async Task<IActionResult> Projects()
     {
         var model = new HomeViewModel
         {
@@ -27,6 +37,7 @@ public class HomeController : Controller
 
         return View(model);
     }
+
 
     public async Task<IActionResult> Details(long id)
     {
@@ -51,6 +62,4 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = System.Diagnostics.Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
-
 }
-

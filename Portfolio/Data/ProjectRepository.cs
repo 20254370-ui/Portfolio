@@ -15,7 +15,8 @@ public class ProjectRepository
     private const string SelectProject =
         "SELECT p.project_id, p.course_id, p.title, p.summary, p.video_url, p.completed_on, c.code, c.title, " +
         "       (SELECT i.image_url FROM portfolio.project_image i WHERE i.project_id = p.project_id ORDER BY i.display_order LIMIT 1), " +
-        "       (SELECT COUNT(*) FROM portfolio.project_image i WHERE i.project_id = p.project_id) " +
+        "       (SELECT COUNT(*) FROM portfolio.project_image i WHERE i.project_id = p.project_id), " +
+        "       p.video_thumbnail_url " +
         "FROM portfolio.project p " +
         "JOIN portfolio.course c ON c.course_id = p.course_id ";
 
@@ -32,7 +33,8 @@ public class ProjectRepository
             CourseCode = reader.GetString(6),
             CourseTitle = reader.GetString(7),
             CoverUrl = reader.IsDBNull(8) ? null : reader.GetString(8),
-            ImageCount = reader.GetInt64(9)
+            ImageCount = reader.GetInt64(9),
+            VideoThumbnailUrl = reader.IsDBNull(10) ? null : reader.GetString(10)
         };
     }
 
@@ -70,14 +72,15 @@ public class ProjectRepository
 
         long projectId;
         await using (var insert = new NpgsqlCommand(
-            "INSERT INTO portfolio.project (course_id, title, summary, video_url, completed_on) " +
-            "VALUES (@course_id, @title, @summary, @video_url, @completed_on) RETURNING project_id;",
+            "INSERT INTO portfolio.project (course_id, title, summary, video_url, video_thumbnail_url, completed_on) " +
+            "VALUES (@course_id, @title, @summary, @video_url, @video_thumbnail_url, @completed_on) RETURNING project_id;",
             connection, transaction))
         {
             insert.Parameters.AddWithValue("course_id", project.CourseId!.Value);
             insert.Parameters.AddWithValue("title", project.Title);
             insert.Parameters.AddWithValue("summary", (object?)project.Summary ?? DBNull.Value);
             insert.Parameters.AddWithValue("video_url", (object?)project.VideoUrl ?? DBNull.Value);
+            insert.Parameters.AddWithValue("video_thumbnail_url", (object?)project.VideoThumbnailUrl ?? DBNull.Value);
             insert.Parameters.AddWithValue("completed_on", (object?)project.CompletedOn ?? DBNull.Value);
             projectId = Convert.ToInt64(await insert.ExecuteScalarAsync());
         }
@@ -95,13 +98,14 @@ public class ProjectRepository
 
         await using (var update = new NpgsqlCommand(
             "UPDATE portfolio.project SET course_id = @course_id, title = @title, summary = @summary, " +
-            "video_url = @video_url, completed_on = @completed_on WHERE project_id = @id;",
+            "video_url = @video_url, video_thumbnail_url = @video_thumbnail_url, completed_on = @completed_on WHERE project_id = @id;",
             connection, transaction))
         {
             update.Parameters.AddWithValue("course_id", project.CourseId!.Value);
             update.Parameters.AddWithValue("title", project.Title);
             update.Parameters.AddWithValue("summary", (object?)project.Summary ?? DBNull.Value);
             update.Parameters.AddWithValue("video_url", (object?)project.VideoUrl ?? DBNull.Value);
+            update.Parameters.AddWithValue("video_thumbnail_url", (object?)project.VideoThumbnailUrl ?? DBNull.Value);
             update.Parameters.AddWithValue("completed_on", (object?)project.CompletedOn ?? DBNull.Value);
             update.Parameters.AddWithValue("id", project.ProjectId);
             await update.ExecuteNonQueryAsync();

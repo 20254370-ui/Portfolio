@@ -1,9 +1,18 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Npgsql;
 using Portfolio.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    });
 
 var connectionString = builder.Configuration.GetConnectionString("Portfolio");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -31,6 +40,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

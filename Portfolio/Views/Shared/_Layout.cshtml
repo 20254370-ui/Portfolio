@@ -1,6 +1,7 @@
 ﻿@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-    var editing = controller == "Courses" || controller == "Projects";
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -12,21 +13,38 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <div class="bg-gif"></div>
+    <div class="fireflies">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
     <header>
-        <nav class="navbar navbar-dark bg-dark mb-4">
+        <nav class="navbar navbar-dark mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">Portfolio</a>
-                <div class="d-flex align-items-center gap-3">
-                    @if (editing)
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Portfolio</a>
+
+                <div class="site-nav">
+                    <a class="site-link @(controller == "Home" && action == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="site-link @(action == "About" ? "active" : "")" asp-controller="Home" asp-action="About">About</a>
+                    <a class="site-link @(controller == "Home" && action == "Projects" ? "active" : "")" asp-controller="Home" asp-action="Projects">Projects</a>
+                    @if (signedIn)
+                    {
+                        <a class="site-link @(controller == "Courses" ? "active" : "")" asp-controller="Courses" asp-action="Index">Manage courses</a>
+                        <a class="site-link @(controller == "Projects" ? "active" : "")" asp-controller="Projects" asp-action="Index">Manage projects</a>
+                    }
+                </div>
+
+                <div class="site-actions">
+                    @if (signedIn)
                     {
                         <span class="badge text-bg-warning">Editor</span>
-                        <a class="text-white text-decoration-none" asp-controller="Courses" asp-action="Index">Courses</a>
-                        <a class="text-white text-decoration-none" asp-controller="Projects" asp-action="Index">Projects</a>
-                        <a class="btn btn-outline-light btn-sm" asp-controller="Home" asp-action="Index">View portfolio</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+                        </form>
                     }
                     else
                     {
-                        <a class="btn btn-outline-light btn-sm" asp-controller="Courses" asp-action="Index">Edit portfolio</a>
+                        <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
                     }
                 </div>
             </div>
@@ -37,7 +55,7 @@
             @RenderBody()
         </main>
     </div>
-    <footer class="border-top text-muted py-3 mt-4">
+    <footer class="py-3 mt-4">
         <div class="container">Built with ASP.NET Core MVC and PostgreSQL</div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -45,5 +63,4 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-<div class="bg-gif"></div>
 </html>

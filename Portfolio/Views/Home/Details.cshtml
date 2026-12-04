@@ -2,41 +2,82 @@
 @{
     ViewData["Title"] = Model.Title;
     var videoId = System.Text.RegularExpressions.Regex.Match(Model.VideoUrl ?? "", @"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})").Groups[1].Value;
+    var embedUrl = string.Concat("https://www.", "youtube.com", videoId, "?autoplay=1");
+    var thumbUrl = !string.IsNullOrWhiteSpace(Model.VideoThumbnailUrl)
+        ? Model.VideoThumbnailUrl
+        : string.Concat("https://i.", "ytimg.com", videoId, "/0.jpg");
 }
 
-<section class="project-page">
-    <a asp-action="Index" class="back-link">← All projects</a>
+<section class="creation-stage">
+    <a asp-action="Projects" class="back-link">All projects</a>
 
-    <div class="project-top">
-        <div class="project-text">
-            <p class="closet-name">@Model.CourseCode · @Model.CourseTitle</p>
-            <h1>@Model.Title</h1>
-            <p class="project-summary">@Model.Summary</p>
-            @if (Model.CompletedOn != null)
-            {
-                <p class="closet-term" style="margin-left:0">Completed @Model.CompletedOn.Value.ToString("MMMM d, yyyy")</p>
-            }
-        </div>
-
-        @if (videoId != "")
-        {
-            <div class="project-video">
-                <iframe width="560" height="315" src="https://www.youtube.com/embed/@videoId" title="Project demo" allowfullscreen></iframe>
-            </div>
-        }
+    <div class="creation-hero-title">
+        <h1>@Model.Title</h1>
     </div>
 
     @if (Model.Images.Count > 0)
     {
-        <div class="bays bays-lg">
-            @foreach (var url in Model.Images)
-            {
-                <div class="bay">
-                    <div class="bay-img">
-                        <img src="@url" alt="@Model.Title" />
+        <div class="creation-section">
+            <div class="creation-section-head">
+                <h2 class="creation-label">PROJECT PICTURES</h2>
+            </div>
+
+            <div class="slim-pill-track">
+                @for (int i = 0; i < Model.Images.Count; i++)
+                {
+                    var url = Model.Images[i];
+                    var shotTitle = $"SCREENSHOT 0{i + 1}";
+                    var shotDesc = !string.IsNullOrWhiteSpace(Model.Summary)
+                        ? Model.Summary
+                        : "Interface preview and system screen captured from this project.";
+
+                    <div class="big-split-pill" onclick="toggleBigSplitPill(this)">
+                        <div class="big-split-img">
+                            <img src="@url" alt="@shotTitle" />
+                        </div>
+
+                        <div class="big-split-details">
+                            <span class="spec-heading">@Model.CourseCode · @Model.CourseTitle</span>
+                            <h3>@shotTitle</h3>
+                            <p>@shotDesc</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (videoId != "")
+    {
+        <div class="creation-section mt-5">
+            <div class="creation-section-head">
+                <h2 class="creation-label">PROJECT VIDEO</h2>
+            </div>
+
+            <div class="slim-pill-track">
+                <div class="big-split-pill video-split-pill" onclick="expandBigVideoPill(this, '@embedUrl')">
+                    <div class="big-split-img" style="width: 100%;">
+                        <img src="@thumbUrl" alt="@Model.Title video" />
+                        <div class="pill-play-badge">▶</div>
                     </div>
                 </div>
-            }
+            </div>
         </div>
     }
 </section>
+
+<script>
+    function toggleBigSplitPill(pill) {
+        const wasOpen = pill.classList.contains('is-open');
+        pill.parentElement.querySelectorAll('.big-split-pill').forEach(p => p.classList.remove('is-open'));
+        if (!wasOpen) {
+            pill.classList.add('is-open');
+        }
+    }
+
+    function expandBigVideoPill(pill, embedUrl) {
+        pill.classList.add('is-video-open');
+        pill.innerHTML = `<iframe src="${embedUrl}" title="Project demo video" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        pill.onclick = null;
+    }
+</script>

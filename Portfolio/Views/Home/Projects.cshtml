@@ -1,0 +1,52 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<section class="projects-showcase">
+    <!-- Top Editorial Intro -->
+    <div class="projects-header">
+        <h1 class="projects-main-title">My Course Projects</h1>
+        <p class="projects-lead">
+            A thoughtfully curated collection of the websites, databases, and applications I have designed throughout my BSIT courses at the University of Baguio.
+        </p>
+        <p class="projects-lead">
+            Every piece reflects hours of problem-solving, careful styling, and learning how to turn raw code into smooth, memorable experiences. Select any folder below to browse through project previews, walkthroughs, and what I built along the way.
+        </p>
+        <a href="#folder-list" class="projects-pill-bar text-decoration-none">
+            BROWSE FOLDERS
+        </a>
+    </div>
+
+    <!-- Folder Cards Grid -->
+    <div class="folder-grid" id="folder-list">
+        @foreach (var project in Model.Projects)
+        {
+            var course = Model.Courses.FirstOrDefault(c => c.CourseId == project.CourseId);
+
+            <a asp-controller="Home" asp-action="Details" asp-route-id="@project.ProjectId" class="folder-card">
+                <!-- Top Circular Folder Tab -->
+                <div class="folder-tab">
+                    <span>✦</span>
+                </div>
+
+                <!-- Optional Cover Image Backdrop -->
+                @if (project.CoverUrl != null)
+                {
+                    <div class="folder-bg" style="background-image: url('@project.CoverUrl');"></div>
+                }
+
+                <!-- Folder Card Content -->
+                <div class="folder-body">
+                    <h2 class="folder-title">@project.Title</h2>
+                    <p class="folder-desc">
+                        @(course != null ? $"{course.Code} · {course.Title}" : "BSIT Course Project")
+                    </p>
+                    <span class="folder-meta">
+                        @project.ImageCount images@(project.VideoUrl != null ? " · video included" : "")
+                    </span>
+                </div>
+            </a>
+        }
+    </div>
+</section>
